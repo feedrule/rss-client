@@ -32,7 +32,7 @@ from feedrule_rss_client import FetchConfig, open_fetcher
 async def main() -> None:
     config = FetchConfig(user_agent="Example-Bot/1.0 (+https://bot.example)")
     async with open_fetcher(config) as fetcher:
-        result = await fetcher.fetch("https://github.com/feedrule/indexer/commits.atom")
+        result = await fetcher.fetch("https://github.blog/feed/")
     if result.error is None:
         print(result.http_status, len(result.body or b""))
     else:
