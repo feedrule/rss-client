@@ -1,4 +1,4 @@
-"""Why a fetch failed: fixed identifiers, safe to store."""
+"""Why a fetch failed, or a body could not be read as a feed: fixed identifiers, safe to store."""
 
 from enum import StrEnum
 
@@ -24,12 +24,23 @@ class ErrorCode(StrEnum):
     UNSUPPORTED_ENCODING = "unsupported_encoding"  # Content-Encoding we do not decode
     DECODE_ERROR = "decode_error"  # corrupt or truncated gzip/deflate stream
     INTERNAL_ERROR = "internal_error"  # a bug in this library
+    # From parse_feed:
+    NOT_A_FEED = "not_a_feed"  # parsed, but not RSS/Atom (HTML, other XML, JSON...)
+    PARSE_ERROR = "parse_error"  # looks like XML but is malformed or uses DTD entities
 
 
-class FetchError(Exception):
+class ClientError(Exception):
     """A failure that maps to one ErrorCode."""
 
     def __init__(self, code: ErrorCode, detail: str = "") -> None:
         super().__init__(f"{code}: {detail}" if detail else str(code))
         self.code = code
         self.detail = detail
+
+
+class FetchError(ClientError):
+    """A URL that can't be fetched."""
+
+
+class FeedError(ClientError):
+    """A body that is not a feed we can read."""
